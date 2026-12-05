@@ -12,9 +12,16 @@ jobs:
       - name: Kodu çek
         uses: actions/checkout@v4
 
-      - name: Zip'i aç
+      - name: Zip'i bul ve aç
         run: |
-          unzip -q SMAPI-Android-Launcher-no-store-check_new.zip
+          ZIP=$(find . -name "*.zip" -not -path "./.git/*" | head -n 1)
+          echo "Bulunan zip: $ZIP"
+          if [ -z "$ZIP" ]; then
+            echo "Repoda zip bulunamadı"
+            exit 1
+          fi
+          unzip -q "$ZIP"
+          shopt -s dotglob
           mv SMAPI-Android-Launcher-no-store-check/* .
           rmdir SMAPI-Android-Launcher-no-store-check
 
