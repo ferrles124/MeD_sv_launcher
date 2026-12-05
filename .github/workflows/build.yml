@@ -1,0 +1,55 @@
+name: Build SMAPI Launcher APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+
+      - name: Zip'i aç
+        run: |
+          unzip -q SMAPI-Android-Launcher-no-store-check_new.zip
+          mv SMAPI-Android-Launcher-no-store-check/* .
+          rmdir SMAPI-Android-Launcher-no-store-check
+
+      - name: .NET 9 SDK kur
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: JDK 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android workload kur
+        run: dotnet workload install android
+
+      - name: Paketleri indir
+        working-directory: SMAPI-Android-Launcher-2.3.0/Launcher
+        run: dotnet restore Launcher.csproj
+
+      - name: Özel Mono runtime'ı kopyala
+        run: |
+          SRC="$GITHUB_WORKSPACE/SMAPI-Android-Launcher-2.3.0/SharedLibs/native/arm64-v8a/libmonosgen-2.0.so"
+          find "$HOME/.dotnet/packs" -name libmonosgen-2.0.so -path "*android-arm64*" -exec cp "$SRC" {} \;
+
+      - name: Release APK derle
+        working-directory: SMAPI-Android-Launcher-2.3.0/Launcher
+        run: >
+          dotnet build Launcher.csproj -c Release
+          -p:AndroidSdkDirectory=$ANDROID_HOME
+          -p:JavaSdkDirectory=$JAVA_HOME
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMAPI-Launcher-Release
+          path: SMAPI-Android-Launcher-2.3.0/Launcher/bin/Release/net9.0-android/*-Signed.apk
