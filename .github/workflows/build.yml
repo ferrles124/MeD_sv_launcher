@@ -34,7 +34,6 @@ jobs:
           cp -r "$PARENT"/. .
           rm -rf extracted
           ls -la
-          ls -la SMAPI-Android-1.6 SMAPI-Android-Launcher-2.3.0 | head -n 30
 
       - name: .NET 9 SDK kur
         uses: actions/setup-dotnet@v4
@@ -48,7 +47,10 @@ jobs:
           java-version: '17'
 
       - name: Android workload kur
-        run: dotnet workload install android
+        working-directory: SMAPI-Android-Launcher-2.3.0/Launcher
+        run: |
+          dotnet --version
+          dotnet workload install android
 
       - name: Paketleri indir
         working-directory: SMAPI-Android-Launcher-2.3.0/Launcher
