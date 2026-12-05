@@ -20,10 +20,21 @@ jobs:
             echo "Repoda zip bulunamadı"
             exit 1
           fi
-          unzip -q "$ZIP"
+          rm -rf extracted
+          unzip -q "$ZIP" -d extracted
+          LAUNCHER_DIR=$(find extracted -type d -name "SMAPI-Android-Launcher-2.3.0" | head -n 1)
+          if [ -z "$LAUNCHER_DIR" ]; then
+            echo "Zip içinde SMAPI-Android-Launcher-2.3.0 klasörü bulunamadı"
+            find extracted -maxdepth 3 -type d
+            exit 1
+          fi
+          PARENT=$(dirname "$LAUNCHER_DIR")
+          echo "Proje kökü: $PARENT"
           shopt -s dotglob
-          mv SMAPI-Android-Launcher-no-store-check/* .
-          rmdir SMAPI-Android-Launcher-no-store-check
+          cp -r "$PARENT"/. .
+          rm -rf extracted
+          ls -la
+          ls -la SMAPI-Android-1.6 SMAPI-Android-Launcher-2.3.0 | head -n 30
 
       - name: .NET 9 SDK kur
         uses: actions/setup-dotnet@v4
