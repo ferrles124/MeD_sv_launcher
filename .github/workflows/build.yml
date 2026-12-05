@@ -59,7 +59,16 @@ jobs:
       - name: Özel Mono runtime'ı kopyala
         run: |
           SRC="$GITHUB_WORKSPACE/SMAPI-Android-Launcher-2.3.0/SharedLibs/native/arm64-v8a/libmonosgen-2.0.so"
-          find "$HOME/.dotnet/packs" -name libmonosgen-2.0.so -path "*android-arm64*" -exec cp "$SRC" {} \;
+          FILES=$(find /usr/share/dotnet "$HOME/.dotnet" "$HOME/.nuget" -name libmonosgen-2.0.so -path "*android-arm64*" 2>/dev/null || true)
+          echo "Bulunan dosyalar:"
+          echo "$FILES"
+          if [ -z "$FILES" ]; then
+            echo "libmonosgen-2.0.so bulunamadı"
+            exit 1
+          fi
+          echo "$FILES" | while read -r f; do
+            cp "$SRC" "$f"
+          done
 
       - name: Release APK derle
         working-directory: SMAPI-Android-Launcher-2.3.0/Launcher
